@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, Default)]
 pub struct Log {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub disabled: Option<bool>,

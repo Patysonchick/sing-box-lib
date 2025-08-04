@@ -1,10 +1,5 @@
 use crate::shared::ListenFields;
 use serde::{Deserialize, Serialize};
-// #[derive(Debug, Serialize, Deserialize)]
-// pub struct Inbounds {
-//     pub r#type: Option<InboundType>,
-//     pub tag: Option<String>,
-// }
 
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
@@ -28,7 +23,7 @@ pub enum Inbound {
     // Tproxy,
 }
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, Default)]
 pub struct Direct {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tag: Option<String>,
@@ -52,7 +47,7 @@ pub enum Network {
     Udp,
 }
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, Default)]
 pub struct Mixed {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tag: Option<String>,
@@ -67,7 +62,7 @@ pub struct Mixed {
     pub set_system_proxy: Option<bool>,
 }
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, Default)]
 pub struct Users {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub username: Option<String>,
@@ -75,7 +70,7 @@ pub struct Users {
     pub password: Option<String>,
 }
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, Default)]
 pub struct Tun {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tag: Option<String>,
@@ -146,7 +141,7 @@ pub struct Tun {
     pub listen: Option<ListenFields>,
 }
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, Default)]
 #[serde(rename_all = "snake_case")]
 pub struct HttpProxy {
     #[serde(skip_serializing_if = "Option::is_none")]

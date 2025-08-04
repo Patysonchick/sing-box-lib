@@ -1,11 +1,15 @@
 mod dns;
 mod inbounds;
 mod log;
+mod outbounds;
+mod route;
 mod shared;
 
 use crate::dns::Dns;
 use crate::inbounds::Inbound;
 use crate::log::Log;
+use crate::outbounds::Outbound;
+use crate::route::Route;
 use serde::{Deserialize, Serialize};
 
 /// Не все поля реализованы
@@ -17,17 +21,20 @@ pub struct Config {
     pub dns: Option<Dns>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub inbounds: Option<Vec<Inbound>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub outbounds: Option<Vec<Outbound>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub route: Option<Route>,
 }
-
-// "inbounds": [],
-// "outbounds": [],
-// "route": {}
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::dns::Server;
+    use crate::inbounds::Tun;
     use crate::log::Level::Info;
+    use crate::outbounds::Direct;
+    use crate::route::{Action, Sniff};
 
     #[test]
     fn log() {
@@ -42,7 +49,7 @@ mod tests {
         };
 
         let serialized = serde_json::to_string(&conf).unwrap();
-        println!("{serialized}");
+        println!("{}", serde_json::to_string_pretty(&conf).unwrap());
 
         assert_eq!(
             serialized,
@@ -64,8 +71,77 @@ mod tests {
         };
 
         let serialized = serde_json::to_string(&conf).unwrap();
-        println!("{serialized}");
+        println!("{}", serde_json::to_string_pretty(&conf).unwrap());
+
+        assert_eq!(
+            serialized,
+            r#"{"dns":{"servers":[{"type":"tls","tag":"google","server":"8.8.8.8"}]}}"#
+        );
     }
 
-    // TODO полностью дотестировать
+    #[test]
+    fn inbounds() {
+        let conf = Config {
+            inbounds: Some(vec![Inbound::Tun(Tun {
+                tag: Some("tun-in".to_string()),
+                address: Some(vec![
+                    "172.19.0.1/30".to_string(),
+                    "fdfe:dcba:9876::1/126".to_string(),
+                ]),
+                auto_route: Some(true),
+                auto_redirect: Some(true),
+                strict_route: Some(true),
+                ..Default::default()
+            })]),
+            ..Default::default()
+        };
+
+        let serialized = serde_json::to_string(&conf).unwrap();
+        println!("{}", serde_json::to_string_pretty(&conf).unwrap());
+
+        assert_eq!(
+            serialized,
+            r#"{"inbounds":[{"type":"tun","tag":"tun-in","address":["172.19.0.1/30","fdfe:dcba:9876::1/126"],"auto_route":true,"auto_redirect":true,"strict_route":true}]}"#
+        );
+    }
+
+    #[test]
+    fn outbounds() {
+        let conf = Config {
+            outbounds: Some(vec![Outbound::Direct(Direct {
+                tag: Some("direct".to_string()),
+                ..Default::default()
+            })]),
+            ..Default::default()
+        };
+
+        let serialized = serde_json::to_string(&conf).unwrap();
+        println!("{}", serde_json::to_string_pretty(&conf).unwrap());
+
+        assert_eq!(
+            serialized,
+            r#"{"outbounds":[{"type":"direct","tag":"direct"}]}"#
+        );
+    }
+
+    #[test]
+    fn route() {
+        let conf = Config {
+            route: Some(Route {
+                rules: Some(vec![route::Rule {
+                    action: Some(Action::Sniff(Sniff {
+                        ..Default::default()
+                    })),
+                    ..Default::default()
+                }]),
+                ..Default::default()
+            }),
+            ..Default::default()
+        };
+
+        let serialized = serde_json::to_string(&conf).unwrap();
+        println!("{}", serde_json::to_string_pretty(&conf).unwrap());
+
+        assert_eq!(serialized, r#"{"route":{"rules":[{"action":"sniff"}]}}"#);
+    }
 }

@@ -1,7 +1,8 @@
+use crate::shared::TlsOutbound;
 use serde::{Deserialize, Serialize};
 
 /// Не все поля реализованы
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, Default)]
 pub struct Dns {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub servers: Option<Vec<Server>>,
@@ -33,9 +34,8 @@ pub struct Tls {
     pub server: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub server_port: Option<u16>,
-    // #[serde(skip_serializing_if = "Option::is_none")]
-    // pub tls: Option<TlsOutbound>,
-
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tls: Option<TlsOutbound>,
     // #[serde(flatten)]
     // #[serde(skip_serializing_if = "Option::is_none")]
     // pub dial: Option<DialFields>,
