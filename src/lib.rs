@@ -1,9 +1,9 @@
-mod dns;
-mod inbounds;
-mod log;
-mod outbounds;
-mod route;
-mod shared;
+pub mod dns;
+pub mod inbounds;
+pub mod log;
+pub mod outbounds;
+pub mod route;
+pub mod shared;
 
 use crate::dns::Dns;
 use crate::inbounds::Inbound;
